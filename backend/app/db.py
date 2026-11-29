@@ -12,6 +12,7 @@ number order.
     message         msg                 <id>
     focus session   sess                <id>
     preference      pref                <id>
+    feedback        feedback            <id>                        (what went wrong, from the assistant)
     setting         setting             <key>
     id counter      counter             <name>
     backup status   sync                status / alive_alert / layout

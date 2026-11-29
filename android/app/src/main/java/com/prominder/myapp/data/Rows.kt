@@ -118,6 +118,26 @@ data class PreferenceRow(
     @Transient val seq: Long = 0,
 )
 
+/**
+ * Something that went wrong in the user's experience of the app (a reminder at a bad moment, a misunderstanding, a bug),
+ * as the assistant explained it from the chat (the report_problem tool). The backup keeps it, so the developer can read it.
+ */
+@Serializable
+@Entity(tableName = "feedback", indices = [Index("seq")])
+data class FeedbackRow(
+    @PrimaryKey val id: Long,
+    /** The assistant's explanation of what went wrong, in English. */
+    val text: String,
+    /** reminders | assistant | tasks | focus | app | other */
+    val area: String = "other",
+    /** What the user said about it, in their words. */
+    @SerialName("user_words") @ColumnInfo(name = "user_words") val userWords: String? = null,
+    /** The task it was about, if one. */
+    @SerialName("task_id") @ColumnInfo(name = "task_id") val taskId: Long? = null,
+    @SerialName("created_at") @ColumnInfo(name = "created_at") val createdAt: String,
+    @Transient val seq: Long = 0,
+)
+
 /** A setting you changed (⚙). Settings at their default have no row. */
 @Serializable
 @Entity(tableName = "settings", indices = [Index("seq")])

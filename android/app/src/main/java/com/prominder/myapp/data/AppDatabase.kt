@@ -22,8 +22,8 @@ import kotlinx.serialization.json.Json
  */
 @Database(
     entities = [TaskRow::class, EventRow::class, MessageRow::class, SessionRow::class, PreferenceRow::class,
-        SettingRow::class, FocusRow::class, Tombstone::class, MetaRow::class, MessageTask::class],
-    version = 2,
+        SettingRow::class, FocusRow::class, Tombstone::class, MetaRow::class, MessageTask::class, FeedbackRow::class],
+    version = 3,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -38,7 +38,7 @@ abstract class AppDatabase : RoomDatabase() {
         fun inMemory(context: Context): AppDatabase =
             Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
 
-        val MIGRATIONS = arrayOf(MIGRATION_1_2)
+        val MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
     }
 }
 
@@ -68,6 +68,17 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
             }
         }
         db.execSQL("DELETE FROM tombstones WHERE table_name = 'settings' AND row_key IN (SELECT '\"' || `key` || '\"' FROM settings)")
+    }
+}
+
+/** 2 → 3: the feedback table (what went wrong in the user's experience, from the report_problem tool). */
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `feedback` (`id` INTEGER NOT NULL, `text` TEXT NOT NULL, `area` TEXT NOT NULL, " +
+                "`user_words` TEXT, `task_id` INTEGER, `created_at` TEXT NOT NULL, `seq` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_feedback_seq` ON `feedback` (`seq`)")
     }
 }
 
@@ -251,6 +262,15 @@ interface AppDao {
     @Upsert
     suspend fun upsertSettings(rows: List<SettingRow>)
 
+    @Query("SELECT * FROM feedback ORDER BY id")
+    suspend fun feedback(): List<FeedbackRow>
+
+    @Query("SELECT COALESCE(MAX(id), 0) FROM feedback")
+    suspend fun maxFeedbackId(): Long
+
+    @Upsert
+    suspend fun upsertFeedback(rows: List<FeedbackRow>)
+
     @Query("SELECT * FROM focus WHERE date = :date")
     suspend fun focus(date: String): FocusRow?
 
@@ -280,6 +300,9 @@ interface AppDao {
     @Query("SELECT * FROM focus WHERE seq > :after AND seq <= :upTo")
     suspend fun changedFocus(after: Long, upTo: Long): List<FocusRow>
 
+    @Query("SELECT * FROM feedback WHERE seq > :after AND seq <= :upTo")
+    suspend fun changedFeedback(after: Long, upTo: Long): List<FeedbackRow>
+
     @Query("SELECT * FROM tombstones WHERE seq > :after AND seq <= :upTo")
     suspend fun changedTombstones(after: Long, upTo: Long): List<Tombstone>
 
@@ -287,7 +310,8 @@ interface AppDao {
         "SELECT (SELECT COUNT(*) FROM tasks WHERE seq > :after) + (SELECT COUNT(*) FROM events WHERE seq > :after)" +
             " + (SELECT COUNT(*) FROM messages WHERE seq > :after) + (SELECT COUNT(*) FROM sessions WHERE seq > :after)" +
             " + (SELECT COUNT(*) FROM preferences WHERE seq > :after) + (SELECT COUNT(*) FROM settings WHERE seq > :after)" +
-            " + (SELECT COUNT(*) FROM focus WHERE seq > :after) + (SELECT COUNT(*) FROM tombstones WHERE seq > :after)",
+            " + (SELECT COUNT(*) FROM focus WHERE seq > :after) + (SELECT COUNT(*) FROM tombstones WHERE seq > :after)" +
+            " + (SELECT COUNT(*) FROM feedback WHERE seq > :after)",
     )
     suspend fun countChangedAfter(after: Long): Int
 

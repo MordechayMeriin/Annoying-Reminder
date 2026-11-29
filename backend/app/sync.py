@@ -71,16 +71,24 @@ SESSION = Entity(
 
 PREFERENCE = Entity({"id": "int", "text": "str", "created_at": "dt"}, lambda p: {"pk": "pref", "sk": pad(p["id"])})
 
+# What went wrong in the user's experience of the app, as the assistant explained it (the report_problem tool).
+FEEDBACK = Entity(
+    {"id": "int", "text": "str", "area": "str", "user_words": "str", "task_id": "int", "created_at": "dt"},
+    lambda f: {"pk": "feedback", "sk": pad(f["id"])},
+    defaults={"area": "other"},
+)
+
 # The tables the phone keeps, by their name on the wire.
 ENTITIES: dict[str, Entity] = {"tasks": TASK, "events": EVENT, "messages": MESSAGE, "sessions": SESSION,
-                               "preferences": PREFERENCE}
+                               "preferences": PREFERENCE, "feedback": FEEDBACK}
 TABLES = (*ENTITIES, "settings", "focus")
 # Ids handed out by a counter, so the phone can continue after the highest one.
-COUNTERS = {"tasks": "task", "messages": "message", "sessions": "session", "preferences": "preference"}
+COUNTERS = {"tasks": "task", "messages": "message", "sessions": "session", "preferences": "preference",
+            "feedback": "feedback"}
 MAX_ROWS = 2000        # per upload request; the phone sends larger changes in several requests
 # Each table's partition, in the order restore reads them.
 PARTITIONS = (("tasks", "task"), ("events", "event"), ("messages", "msg"), ("sessions", "sess"),
-              ("preferences", "pref"), ("settings", "setting"), ("focus", "focus"))
+              ("preferences", "pref"), ("settings", "setting"), ("focus", "focus"), ("feedback", "feedback"))
 PAGE_BYTES = 1_500_000     # a restore page's rows, as JSON: far below the function URL's 6 MB, even without gzip
 PAGE_SECONDS = 20          # and the time one page may take to read
 WRITE_SECONDS = 40         # an upload's writes give up (db.Busy) after this, before the function's 60 s timeout
@@ -270,6 +278,8 @@ def build_upload(tables: dict[str, list[dict[str, Any]]],
                 _require(table, row, "id", "task_id", "started_at", "planned_min")
             elif table == "preferences":
                 _require(table, row, "id", "text", "created_at")
+            elif table == "feedback":
+                _require(table, row, "id", "text", "created_at")
             if table in COUNTERS:
                 counters[COUNTERS[table]] = max(counters.get(COUNTERS[table], 0), row["id"])
             puts.append(entity.item(row, version=1))
@@ -294,7 +304,7 @@ def build_upload(tables: dict[str, list[dict[str, Any]]],
 
     keys = {"tasks": lambda k: [("task", pad(k))], "messages": lambda k: [("msg", pad(k))],
             "sessions": lambda k: [("sess", pad(k))], "preferences": lambda k: [("pref", pad(k))],
-            "settings": lambda k: [("setting", str(k))], "focus": lambda k: [("focus", str(k))],
+            "feedback": lambda k: [("feedback", pad(k))], "settings": lambda k: [("setting", str(k))], "focus": lambda k: [("focus", str(k))],
             # an event's key: [task_id, created_at, rid]; also where layout 1 kept it, in case it wasn't moved yet
             "events": lambda k: [("event", _event_sk(int(k[0]), str(k[1]), str(k[2]))),
                                  (f"ev#{int(k[0])}", f"{k[1]}#{k[2]}")]}

@@ -69,4 +69,20 @@ class MigrationTest {
         assertEquals("07:45", dao.settings().single().value)
         db.close()
     }
+
+    @Test
+    fun `2 to 3 adds the feedback table and keeps the data`() = runTest {
+        createAt(2).apply {
+            execSQL("INSERT INTO preferences (id, text, created_at, seq) VALUES (1, 'Shorter', '2026-11-17T08:00:00.000000Z', 2)")
+            close()
+        }
+        val db = Room.databaseBuilder(context, AppDatabase::class.java, name).addMigrations(*AppDatabase.MIGRATIONS)
+            .allowMainThreadQueries().build()
+        val dao = db.dao()
+        assertEquals("Shorter", dao.preferences().single().text)
+        dao.upsertFeedback(listOf(FeedbackRow(1, "Too pushy", "reminders", createdAt = "2026-11-17T09:00:00.000000Z", seq = 3)))
+        assertEquals(listOf(1L), dao.changedFeedback(2, 3).map { it.id })
+        assertEquals(1, dao.countChangedAfter(2))
+        db.close()
+    }
 }

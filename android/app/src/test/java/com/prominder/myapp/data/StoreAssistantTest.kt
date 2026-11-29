@@ -106,6 +106,17 @@ class StoreAssistantTest {
         assertThrows(IllegalArgumentException::class.java) { kotlinx.coroutines.runBlocking { store.addPreference("   ") } }
     }
 
+    @Test fun `feedback is clipped, gets the next id and an unknown area becomes other`() = runTest {
+        val a = store.addFeedback("  Too pushy  ", "reminders", null, null)
+        val b = store.addFeedback("x".repeat(2000), "nonsense", "   ", 3)
+        assertEquals(listOf(1L, 2L), dao.feedback().map { it.id })
+        assertEquals("Too pushy" to "reminders", a.text to a.area)
+        assertEquals(FEEDBACK_CHARS, b.text.length)
+        assertEquals("other", b.area)
+        assertEquals(null, b.userWords)
+        assertThrows(IllegalArgumentException::class.java) { kotlinx.coroutines.runBlocking { store.addFeedback("  ", "app", null, null) } }
+    }
+
     @Test fun `chips keep What now's extra fields the server stored`() {
         val text = """[{"id": "something_else", "label": "Something else", "action": "what_now", "exclude": [3, 4], "low_energy": false}]"""
         val chips = Chips.decode(text)

@@ -78,6 +78,7 @@
     <string name="step_new_task">📝 כותב משימה חדשה</string>
     <string name="step_setting">⚙️ משנה הגדרה</string>
     <string name="step_preference">🧠 זוכר את זה</string>
+    <string name="step_feedback">📝 רושם את זה למפתח</string>
     <string name="step_list">🔎 בודק את המשימות</string>
     <string name="step_update">✏️ מעדכן משימה</string>
     <string name="step_complete">✅ מסמן כבוצע</string>

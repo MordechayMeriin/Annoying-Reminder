@@ -8,6 +8,8 @@ import com.prominder.myapp.data.SettingSpecs
 import com.prominder.myapp.data.Store
 import com.prominder.myapp.data.TaskRow
 import com.prominder.myapp.data.Times
+import com.prominder.myapp.data.FEEDBACK_AREAS
+import com.prominder.myapp.data.addFeedback
 import com.prominder.myapp.data.addPreference
 import com.prominder.myapp.data.block
 import com.prominder.myapp.data.closeNotesForTask
@@ -187,6 +189,16 @@ object ToolDefs {
             "avoid): 'shorter messages please'. It's added to all your instructions.", listOf(
             "text" to str("One short line, as an instruction to yourself, in English"),
         ), listOf("text")),
+        fn("report_problem", "Something wasn't good in the user's experience of the app: a reminder at a bad moment or too " +
+            "pushy, you misunderstood them, something broke, confused them or is missing. Call it on your own as soon as you " +
+            "understand that (also from frustration, not only a complaint); don't ask first. Once per problem. It's saved for " +
+            "the developer.", listOf(
+            "what_went_wrong" to str("Your explanation for the developer, in English: what happened, what the user expected " +
+                "instead, and why it was bad for them. 1-4 sentences."),
+            "area" to str(enum = FEEDBACK_AREAS),
+            "user_words" to str("Optional: what the user said about it, quoted in their language"),
+            "task_id" to obj("type" to "integer", "description" to "Optional: the task it was about"),
+        ), listOf("what_went_wrong", "area")),
     )
 
     /** The morning plan picks Today's 3. */
@@ -229,6 +241,7 @@ class Tools(private val store: Store) {
             "set_focus" -> setFocus(a, ctx)
             "update_setting" -> updateSetting(a, ctx)
             "remember_preference" -> rememberPreference(a)
+            "report_problem" -> reportProblem(a)
             else -> throw ToolArgError("Unknown tool '$name'.")
         }
     }
@@ -454,6 +467,20 @@ class Tools(private val store: Store) {
         return buildJsonObject {
             put("remembered", row.text)
             put("note", "It now applies to every message. The user can delete it under ⚙ Settings.")
+        }
+    }
+
+    private suspend fun reportProblem(a: Map<String, Any>): JsonElement {
+        val taskId = a.long("task_id")?.also { task(it) }
+        val row = try {
+            store.addFeedback(a.str("what_went_wrong")!!, a.str("area"), a.str("user_words"), taskId)
+        } catch (e: IllegalArgumentException) {
+            throw ToolArgError(e.message.orEmpty())
+        }
+        return buildJsonObject {
+            put("saved", row.id)
+            put("note", "Saved for the developer. Acknowledge it in a few words, without promising a fix or a date, then help " +
+                "with what they need now.")
         }
     }
 

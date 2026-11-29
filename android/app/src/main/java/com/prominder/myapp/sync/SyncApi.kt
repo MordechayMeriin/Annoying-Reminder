@@ -3,6 +3,7 @@ package com.prominder.myapp.sync
 import com.prominder.myapp.auth.AuthException
 import com.prominder.myapp.auth.BackendAuth
 import com.prominder.myapp.data.EventRow
+import com.prominder.myapp.data.FeedbackRow
 import com.prominder.myapp.data.FocusRow
 import com.prominder.myapp.data.MessageRow
 import com.prominder.myapp.data.PreferenceRow
@@ -33,8 +34,10 @@ data class Tables(
     val preferences: List<PreferenceRow> = emptyList(),
     val settings: List<SettingRow> = emptyList(),
     val focus: List<FocusRow> = emptyList(),
+    val feedback: List<FeedbackRow> = emptyList(),
 ) {
-    val size: Int get() = tasks.size + events.size + messages.size + sessions.size + preferences.size + settings.size + focus.size
+    val size: Int get() = tasks.size + events.size + messages.size + sessions.size + preferences.size + settings.size + focus.size +
+        feedback.size
 }
 
 @Serializable
