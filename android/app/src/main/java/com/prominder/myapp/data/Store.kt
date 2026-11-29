@@ -293,6 +293,12 @@ class Store(
         dao.upsertPreferences(listOf(row.copy(seq = tx.seq)))
     }
 
+    internal suspend fun putFeedback(row: FeedbackRow) {
+        val tx = tx()
+        tx.dirty = true
+        dao.upsertFeedback(listOf(row.copy(seq = tx.seq)))
+    }
+
     internal suspend fun putMessage(row: MessageRow) {
         val tx = tx()
         tx.dirty = true
@@ -398,6 +404,7 @@ class Store(
         const val META_MESSAGE_COUNTER = "counter.message"
         const val META_SESSION_COUNTER = "counter.session"
         const val META_PREFERENCE_COUNTER = "counter.preference"
+        const val META_FEEDBACK_COUNTER = "counter.feedback"
         const val META_RESTORED_AT = "sync.restored_at"
         const val META_HANDED_OVER_AT = "sync.handed_over_at"
         const val META_UPLOADED_SEQ = "sync.uploaded_seq"

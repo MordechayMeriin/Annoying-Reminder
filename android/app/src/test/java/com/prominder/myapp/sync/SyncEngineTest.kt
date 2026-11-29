@@ -89,7 +89,7 @@ class SyncEngineTest {
         val t = Tables(
             tasks = dao.changedTasks(-1, 0), events = dao.changedEvents(-1, 0), messages = dao.changedMessages(-1, 0),
             sessions = dao.changedSessions(-1, 0), preferences = dao.changedPreferences(-1, 0),
-            settings = dao.changedSettings(-1, 0), focus = dao.changedFocus(-1, 0),
+            settings = dao.changedSettings(-1, 0), focus = dao.changedFocus(-1, 0), feedback = dao.changedFeedback(-1, 0),
         )
         val encoded = SyncApi.JSON.encodeToJsonElement(Tables.serializer(), t).jsonObject
         for (name in original.keys) {

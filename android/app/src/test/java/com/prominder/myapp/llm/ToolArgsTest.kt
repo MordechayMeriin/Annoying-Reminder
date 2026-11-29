@@ -73,7 +73,8 @@ class ToolArgsTest {
     @Test fun `every chat tool has a schema the server's tests know`() {
         assertEquals(
             listOf("add_task", "list_tasks", "update_task", "complete_task", "cancel_task", "schedule_followup", "add_subtask",
-                "log_interaction", "mark_blocked", "set_focus", "update_setting", "remember_preference"),
+                "log_interaction", "mark_blocked", "set_focus", "update_setting", "remember_preference",
+                "report_problem"),
             ToolDefs.CHAT_TOOLS.map(ToolDefs::name),
         )
         assertEquals(listOf("set_focus", "list_tasks"), ToolDefs.MORNING_TOOLS.map(ToolDefs::name))

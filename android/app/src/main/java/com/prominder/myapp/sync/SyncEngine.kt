@@ -3,6 +3,7 @@ package com.prominder.myapp.sync
 import androidx.room.withTransaction
 import com.prominder.myapp.data.AppDatabase
 import com.prominder.myapp.data.EventRow
+import com.prominder.myapp.data.FeedbackRow
 import com.prominder.myapp.data.FocusRow
 import com.prominder.myapp.data.MessageRow
 import com.prominder.myapp.data.MetaRow
@@ -71,7 +72,7 @@ class SyncEngine(
             tasks = pages.flatMap { it.tables.tasks }, events = pages.flatMap { it.tables.events },
             messages = pages.flatMap { it.tables.messages }, sessions = pages.flatMap { it.tables.sessions },
             preferences = pages.flatMap { it.tables.preferences }, settings = pages.flatMap { it.tables.settings },
-            focus = pages.flatMap { it.tables.focus },
+            focus = pages.flatMap { it.tables.focus }, feedback = pages.flatMap { it.tables.feedback },
         )
         val first = pages.first()
         val last = pages.last()
@@ -85,6 +86,7 @@ class SyncEngine(
             dao.upsertPreferences(t.preferences.map { it.copy(seq = 0) })
             dao.upsertSettings(t.settings.map { it.copy(seq = 0) })
             dao.upsertFocus(t.focus.map { it.copy(seq = 0) })
+            dao.upsertFeedback(t.feedback.map { it.copy(seq = 0) })
             for ((name, key) in COUNTERS) {
                 last.counters[name]?.let { dao.setMeta(MetaRow(key, it.toString())) }
             }
@@ -117,6 +119,7 @@ class SyncEngine(
             dao.changedPreferences(after, upTo).forEach { add(Change.Row(it.seq, it)) }
             dao.changedSettings(after, upTo).forEach { add(Change.Row(it.seq, it)) }
             dao.changedFocus(after, upTo).forEach { add(Change.Row(it.seq, it)) }
+            dao.changedFeedback(after, upTo).forEach { add(Change.Row(it.seq, it)) }
             dao.changedTombstones(after, upTo).forEach {
                 add(Change.Delete(it.seq, it.table, SyncApi.JSON.parseToJsonElement(it.key)))
             }
@@ -177,6 +180,7 @@ class SyncEngine(
         private val COUNTERS = mapOf(
             "task" to Store.META_TASK_COUNTER, "message" to Store.META_MESSAGE_COUNTER,
             "session" to Store.META_SESSION_COUNTER, "preference" to Store.META_PREFERENCE_COUNTER,
+            "feedback" to Store.META_FEEDBACK_COUNTER,
         )
 
         /**
@@ -211,7 +215,7 @@ class SyncEngine(
                 tasks = rows.filterIsInstance<TaskRow>(), events = rows.filterIsInstance<EventRow>(),
                 messages = rows.filterIsInstance<MessageRow>(), sessions = rows.filterIsInstance<SessionRow>(),
                 preferences = rows.filterIsInstance<PreferenceRow>(), settings = rows.filterIsInstance<SettingRow>(),
-                focus = rows.filterIsInstance<FocusRow>(),
+                focus = rows.filterIsInstance<FocusRow>(), feedback = rows.filterIsInstance<FeedbackRow>(),
             )
             val deletes = changes.filterIsInstance<Change.Delete>().groupBy({ it.table }, { it.key })
             return Batch(tables, deletes, through)

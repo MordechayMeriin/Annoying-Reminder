@@ -12,6 +12,7 @@ object ToolSteps {
         "add_task" -> (if (t.kind == TaskKind.MEETING) R.string.step_new_meeting else R.string.step_new_task) to t.title
         "update_setting" -> R.string.step_setting to null
         "remember_preference" -> R.string.step_preference to null
+        "report_problem" -> R.string.step_feedback to null
         "list_tasks" -> R.string.step_list to null
         "update_task" -> R.string.step_update to (t.taskTitle ?: t.title)
         "complete_task" -> R.string.step_complete to t.taskTitle

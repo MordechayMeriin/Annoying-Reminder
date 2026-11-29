@@ -276,6 +276,22 @@ class AgentTest {
         assertTrue(next.content(0, 0).contains("- Shorter messages please"))
     }
 
+    @Test fun `report_problem saves what went wrong for the developer, and it's backed up`() {
+        val t = task("Report")
+        val llm = ScriptedLlm(listOf(
+            calls("report_problem", "what_went_wrong" to "Reminded during a meeting; the user expected quiet until it ended.",
+                "area" to "reminders", "user_words" to "  why did it ring in my meeting?? ", "task_id" to t.id),
+            says("Sorry about that, noted."),
+        ))
+        chat(llm, "why did it ring in my meeting??")
+        val row = runBlocking { dao.feedback() }.single()
+        assertEquals("reminders" to "why did it ring in my meeting??", row.area to row.userWords)
+        assertEquals(t.id, row.taskId)
+        assertTrue(row.text.startsWith("Reminded during a meeting"))
+        assertTrue(row.seq > 0)   // a change, so the next backup sends it
+        assertTrue(llm.requests[1].messages.last()["content"].toString().contains("Saved for the developer"))
+    }
+
     @Test fun `set_focus picks Today's 3, a meeting can't be one`() {
         val a = task("Report")
         val meeting = runBlocking { TaskRow(++nextId, title = "Standup", kind = "meeting", createdAt = Times.format(now)).also { dao.upsertTasks(listOf(it)) } }

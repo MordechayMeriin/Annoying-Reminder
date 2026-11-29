@@ -25,6 +25,9 @@ val UPDATABLE = setOf(
 const val RESUME_NOTE_MAX = 300
 const val PREFERENCES_MAX = 20
 const val PREFERENCE_CHARS = 200
+const val FEEDBACK_CHARS = 1000
+const val FEEDBACK_WORDS_CHARS = 500
+val FEEDBACK_AREAS = listOf("reminders", "assistant", "tasks", "focus", "app", "other")
 
 /** A new task, with every field the assistant can set. The reminder defaults to the due time (a meeting's: its lead). */
 suspend fun Store.createTask(
@@ -148,6 +151,18 @@ suspend fun Store.addPreference(text: String): PreferenceRow = write {
     require(all.size < PREFERENCES_MAX) { "There are already $PREFERENCES_MAX saved preferences. The user can delete some under ⚙ Settings." }
     val row = PreferenceRow(nextId(Store.META_PREFERENCE_COUNTER, dao.maxPreferenceId()), line, nowText())
     putPreference(row)
+    row
+}
+
+/** What went wrong in the user's experience, as the assistant explained it. IllegalArgumentException when it's empty. */
+suspend fun Store.addFeedback(text: String, area: String?, userWords: String?, taskId: Long?): FeedbackRow = write {
+    val explanation = requireNotNull(Store.clip(text, FEEDBACK_CHARS)) { "The explanation is empty." }
+    val row = FeedbackRow(
+        id = nextId(Store.META_FEEDBACK_COUNTER, dao.maxFeedbackId()), text = explanation,
+        area = area?.takeIf { it in FEEDBACK_AREAS } ?: "other", userWords = Store.clip(userWords, FEEDBACK_WORDS_CHARS),
+        taskId = taskId, createdAt = nowText(),
+    )
+    putFeedback(row)
     row
 }
 
