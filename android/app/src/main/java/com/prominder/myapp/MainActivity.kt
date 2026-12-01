@@ -29,6 +29,12 @@ class MainActivity : AppCompatActivity() {
         (application as ReminderApp).visible = true
     }
 
+    /** Back in the app: the messages waiting in the notification shade are in the chat, so they're seen; clear them. */
+    override fun onResume() {
+        super.onResume()
+        Notifier.clearMessages(this)
+    }
+
     /** Leaving the app with changes not backed up yet: back them up when convenient (on Wi-Fi), not only at the daily run. */
     override fun onStop() {
         super.onStop()

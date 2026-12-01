@@ -345,4 +345,31 @@
     <string name="msg_kind_reentry">טוב שחזרת</string>
     <string name="session_minutes">%1$d דק׳</string>
     <string name="settings_changed">שונה</string>
+    <string name="chat_event_done">סומן כבוצע: %1$s</string>
+    <string name="chat_event_done_recurring">סומן כבוצע: %1$s — הבא כבר נקבע</string>
+    <string name="chat_event_later">אחר כך: %1$s — הבדיקה הבאה %2$s</string>
+    <string name="chat_event_cancelled">בוטל: %1$s</string>
+    <string name="chat_event_undone">השינוי בוטל: %1$s</string>
+    <string name="chat_event_start">▶ %1$d דק׳: %2$s</string>
+    <string name="chat_event_another">▶ עוד סבב, %1$d דק׳: %2$s</string>
+    <string name="chat_event_stopped_after">נעצר אחרי %1$d דק׳: %2$s</string>
+    <string name="chat_event_stopped">נעצר: %1$s</string>
+    <string name="chat_event_breadcrumb">איפה עצרתי: %1$s</string>
+    <string name="chat_event_parked">לא עכשיו: %1$s — מושהה עד %2$s</string>
+    <plurals name="chat_event_moved">
+        <item quantity="one">משימה אחת באיחור הועברה לשבוע הבא: %2$s</item>
+        <item quantity="two">%1$d משימות באיחור הועברו לשבוע הבא: %2$s</item>
+        <item quantity="other">%1$d משימות באיחור הועברו לשבוע הבא: %2$s</item>
+    </plurals>
+    <string name="chat_event_nothing_overdue">אין משימות באיחור להעביר</string>
+    <string name="chat_event_dropped">בוטלו: %1$s</string>
+    <string name="chat_event_nothing_to_drop">אין מה לבטל</string>
+    <string name="chat_event_kept">נשארו: %1$s</string>
+    <string name="chat_event_kept_none">נשארו</string>
+    <string name="notif_job_morning">☀️ תוכנית הבוקר</string>
+    <string name="notif_job_checkin">⏰ בדיקת מצב</string>
+    <string name="notif_job_evening">🌙 סיכום ערב</string>
+    <string name="notif_job_reentry">👋 טוב שחזרת</string>
+    <string name="notif_job_week_meetings">📅 הפגישות של השבוע</string>
+    <string name="notif_job_meetings_eve">📅 הפגישות של מחר</string>
 </resources>

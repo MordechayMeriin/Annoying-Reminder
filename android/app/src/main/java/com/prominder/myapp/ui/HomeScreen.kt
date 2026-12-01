@@ -81,6 +81,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
@@ -571,7 +572,14 @@ private fun ChatLine(m: ChatItem, delivery: String? = null, model: String? = nul
 
 @Composable
 private fun EventPill(m: ChatItem) {
-    val done = m.content.trimStart().startsWith("[Marked done")
+    val done = EventTexts.isDone(m.content)
+    val locale = LocalConfiguration.current.locales[0]
+    val parsed = EventTexts.parse(eventText(m.content), locale)
+    val shown = when {
+        parsed == null -> eventText(m.content)
+        parsed.plural -> pluralStringResource(parsed.res, parsed.args[0] as Int, *parsed.args.toTypedArray())
+        else -> stringResource(parsed.res, *parsed.args.toTypedArray())
+    }
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.Center) {
         Row(
             Modifier.clip(RoundedCornerShape(12.dp)).background(Palette.Card).padding(horizontal = 10.dp, vertical = 4.dp),
@@ -581,7 +589,7 @@ private fun EventPill(m: ChatItem) {
                 Icon(Icons.Filled.Check, contentDescription = null, tint = Palette.Ok, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(4.dp))
             }
-            Text(eventText(m.content), color = Palette.Muted, style = MaterialTheme.typography.bodySmall, maxLines = 2,
+            Text(shown, color = Palette.Muted, style = MaterialTheme.typography.bodySmall, maxLines = 2,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
             if (m.time.isNotEmpty()) Text("  ${m.time}", color = Palette.Muted, style = MaterialTheme.typography.labelSmall)
         }

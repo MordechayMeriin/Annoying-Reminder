@@ -20,6 +20,7 @@ import com.prominder.myapp.alarm.AlarmRings
 import com.prominder.myapp.diag.Diag
 import com.prominder.myapp.logic.Loudness
 import com.prominder.myapp.remind.Notice
+import com.prominder.myapp.remind.Templates
 import java.time.format.DateTimeFormatter
 
 /**
@@ -101,6 +102,29 @@ object Notifier {
 
     fun cancel(context: Context, id: Int) = NotificationManagerCompat.from(context).cancel(id)
 
+    /**
+     * Opening the app: the messages in the notification shade have been seen (they're all in the chat), so they go.
+     * The ringing alarm (it has its own answer) and the running session's countdown stay.
+     */
+    fun clearMessages(context: Context) {
+        val manager = context.getSystemService(android.app.NotificationManager::class.java) ?: return
+        val shown = try { manager.activeNotifications } catch (e: Exception) { return }
+        for (n in shown) if (n.id >= ID_MESSAGES || n.id == ID_TEST_NORMAL || n.id == ID_TEST_URGENT) manager.cancel(n.tag, n.id)
+    }
+
+    /** The daily messages' titles (Templates: "☀️ Morning plan", …) by job, in the app's language. */
+    private val JOB_TITLE_RES = mapOf(
+        "morning" to R.string.notif_job_morning, "checkin" to R.string.notif_job_checkin, "evening" to R.string.notif_job_evening,
+        "reentry" to R.string.notif_job_reentry, "meeting" to R.string.notif_job_week_meetings,
+        "week_meetings" to R.string.notif_job_week_meetings, "meetings_eve" to R.string.notif_job_meetings_eve,
+    )
+    private val TITLE_RES: Map<String, Int> = (Templates.JOB_TITLES + Templates.MEETING_JOB_TITLES).entries
+        .mapNotNull { (job, title) -> JOB_TITLE_RES[job]?.let { title to it } }.toMap()
+
+    /** A notice's title in the app's language when it's one of the app's own (a task's title stays as it is). */
+    fun localTitle(context: Context, title: String): String =
+        TITLE_RES[title]?.let { AppLanguage.localized(context).getString(it) } ?: title
+
     /** Message notifications get ids from here up (the message id), so each message is its own notification. */
     private const val ID_MESSAGES = 1000
 
@@ -126,7 +150,7 @@ object Notifier {
         val urgent = notice.level == Loudness.URGENT
         val b = NotificationCompat.Builder(context, if (urgent) Channels.URGENT else Channels.NORMAL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(notice.title)
+            .setContentTitle(localTitle(context, notice.title))
             .setContentText(notice.text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(notice.text))
             .setPriority(if (urgent) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
