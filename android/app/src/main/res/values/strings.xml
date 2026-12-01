@@ -372,4 +372,30 @@
     <string name="msg_kind_reentry">Welcome back</string>
     <string name="session_minutes">%1$d min</string>
     <string name="settings_changed">Changed</string>
+    <string name="event_done">Marked done: %1$s</string>
+    <string name="event_done_recurring">Marked done: %1$s — next one scheduled</string>
+    <string name="event_later">Later: %1$s — next check-in %2$s</string>
+    <string name="event_cancelled">Cancelled: %1$s</string>
+    <string name="event_undone">Undone: %1$s</string>
+    <string name="event_start">▶ %1$d min: %2$s</string>
+    <string name="event_another">▶ Another round, %1$d min: %2$s</string>
+    <string name="event_stopped_after">Stopped after %1$d min: %2$s</string>
+    <string name="event_stopped">Stopped: %1$s</string>
+    <string name="event_breadcrumb">Where I stopped: %1$s</string>
+    <string name="event_parked">Not now: %1$s — parked until %2$s</string>
+    <plurals name="event_moved">
+        <item quantity="one">Moved %1$d overdue task to next week: %2$s</item>
+        <item quantity="other">Moved %1$d overdue tasks to next week: %2$s</item>
+    </plurals>
+    <string name="event_nothing_overdue">Nothing overdue to move</string>
+    <string name="event_dropped">Dropped: %1$s</string>
+    <string name="event_nothing_to_drop">Nothing to drop</string>
+    <string name="event_kept">Kept: %1$s</string>
+    <string name="event_kept_none">Kept</string>
+    <string name="notif_job_morning">☀️ Morning plan</string>
+    <string name="notif_job_checkin">⏰ Check-in</string>
+    <string name="notif_job_evening">🌙 Evening review</string>
+    <string name="notif_job_reentry">👋 Good to see you</string>
+    <string name="notif_job_week_meetings">📅 This week\'s meetings</string>
+    <string name="notif_job_meetings_eve">📅 Tomorrow\'s meetings</string>
 </resources>

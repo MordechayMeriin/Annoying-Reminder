@@ -59,7 +59,7 @@ object AlarmRings {
     /** An alarm-level message from the tick: the first ring, and the next one planned. */
     fun start(context: Context, notice: Notice, now: Long = System.currentTimeMillis()) {
         val everyMs = notice.alarmEveryMin.coerceIn(1, 30) * 60_000L
-        val r = Ringing(notice.messageId, notice.title, notice.text, notice.taskId, now,
+        val r = Ringing(notice.messageId, Notifier.localTitle(context, notice.title), notice.text, notice.taskId, now,
             now + notice.alarmSeconds * 1000, everyMs)
         save(context, r)
         ring(context, r, now)
